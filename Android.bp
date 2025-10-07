@@ -16,9 +16,20 @@ license {
 cc_library {
     name: "zuid_md5",
     host_supported: true,
-    cflags: [
-        "-DUNIX_ENV=1",
-    ],
+    sdk_version: "current",
+    stl: "c++_shared",
+    target: {
+        linux: {
+            cflags: [
+                "-DUNIX_ENV=1",
+            ],
+        },
+        darwin: {
+            cflags: [
+                "-DMAC_ENV=1",
+            ],
+        },
+    },
     srcs: ["third-party/zuid/interfaces/MD5.cpp"],
     visibility: ["//visibility:private"],
 }
@@ -26,6 +37,8 @@ cc_library {
 cc_library {
     name: "xmp_toolkit_sdk",
     host_supported: true,
+    sdk_version: "current",
+    stl: "c++_shared",
     export_include_dirs: [
         "public/include",
     ],
@@ -33,16 +46,19 @@ cc_library {
         "XMPFilesPlugins/api/source",
     ],
     cflags: [
-        "-DUNIX_ENV=1",
         "-D_FILE_OFFSET_BITS=64",
         "-DkBigEndianHost=0",
         "-DEnablePhotoHandlers=0",
         "-DEnableDynamicMediaHandlers=0",
         "-DEnableMiscHandlers=0",
         "-fexceptions",
-        "-Wno-reorder-ctor",
+        "-Wno-bitwise-instead-of-logical",
         "-Wno-implicit-fallthrough",
+        // Temporary fix until this PR lands:
+        // https://github.com/adobe/XMP-Toolkit-SDK/pull/112
+        "-Wno-nontrivial-memcall",
         "-Wno-null-conversion",
+        "-Wno-reorder-ctor",
         "-Wno-user-defined-warnings",
         "--include=warning_override_overrider.h",
     ],
@@ -126,6 +142,18 @@ cc_library {
         "XMPFilesPlugins/api/source/PluginRegistry.cpp",
         "XMPFilesPlugins/api/source/PluginUtils.cpp",
     ],
+    target: {
+        linux: {
+            cflags: [
+                "-DUNIX_ENV=1",
+            ],
+        },
+        darwin: {
+            cflags: [
+                "-DMAC_ENV=1",
+            ],
+        },
+    },
     visibility: [
         ":__subpackages__",
         "//external/dng_sdk:__subpackages__",
